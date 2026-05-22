@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caixes del Segle d'Or</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:'Trebuchet MS',Arial,sans-serif;min-height:100vh;background:radial-gradient(circle at top,#ffe29a,#ff7eb3 35%,#7f7fd5 75%,#243b55);color:#231942;padding:18px}.app{max-width:1150px;margin:auto;background:rgba(255,255,255,.92);border-radius:32px;box-shadow:0 25px 60px #0006;overflow:hidden;border:6px solid #fff}.hero{padding:22px 26px;background:linear-gradient(90deg,#ff006e,#fb5607,#ffbe0b,#3a86ff);color:white;text-align:center}.hero h1{margin:0;font-size:2.2rem;text-shadow:2px 2px #0004}.hero p{margin:.4rem 0 0;font-weight:bold}.panel{padding:24px}.setup{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.setup input{padding:13px;border:3px solid #7f7fd5;border-radius:15px;font-size:1rem;font-weight:bold}.btn{border:0;border-radius:18px;padding:14px 20px;background:#8338ec;color:white;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 6px 0 #3d1a78}.btn:hover{transform:translateY(-2px)}.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.team{border-radius:22px;padding:15px;text-align:center;color:white;box-shadow:0 8px 18px #0002;position:relative;overflow:hidden}.team.active{outline:6px solid #ffbe0b;transform:scale(1.03)}.team h3{margin:0;font-size:1.1rem}.points{font-size:2rem;font-weight:900;margin-top:4px}.team:nth-child(1){background:#ff006e}.team:nth-child(2){background:#3a86ff}.team:nth-child(3){background:#06d6a0}.team:nth-child(4){background:#fb5607}.turnBox{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#f7f0ff;border:4px dashed #8338ec;border-radius:24px;padding:15px;margin-bottom:18px;flex-wrap:wrap}.turnBox strong{font-size:1.3rem}.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.mystery{min-height:150px;border:0;border-radius:28px;background:linear-gradient(145deg,#ffbe0b,#fb5607);color:white;font-size:3.2rem;font-weight:900;cursor:pointer;box-shadow:0 10px 0 #9b3d00,0 18px 30px #0003;transition:.15s}.mystery:hover{transform:translateY(-5px) rotate(-1deg)}.mystery.opened{background:#bbb;box-shadow:none;cursor:not-allowed;opacity:.6}.modalWrap{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal{background:white;border-radius:30px;max-width:760px;width:100%;padding:24px;box-shadow:0 25px 60px #0008;border:7px solid #ffbe0b;text-align:center}.modal h2{margin-top:0;color:#8338ec}.question{font-size:1.4rem;font-weight:900;background:#fff3c4;border-radius:20px;padding:18px;margin:14px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{padding:15px;border:0;border-radius:18px;font-weight:900;font-size:1rem;cursor:pointer;color:white}.answer:nth-child(1){background:#ff006e}.answer:nth-child(2){background:#3a86ff}.answer:nth-child(3){background:#06d6a0}.answer:nth-child(4){background:#fb5607}.answer.correct{outline:6px solid #38b000}.answer.wrong{opacity:.45;filter:grayscale(1)}.eventText{font-size:1.35rem;font-weight:900;line-height:1.35}.selectRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.miniBtn{border:0;border-radius:999px;padding:12px 16px;background:#3a86ff;color:white;font-weight:900;cursor:pointer}.log{background:#fff8e8;border-radius:18px;padding:12px;max-height:130px;overflow:auto;font-size:.9rem;margin-top:15px}.hidden{display:none}.rules{background:#e8f7ff;border-left:8px solid #3a86ff;padding:14px;border-radius:16px;margin:14px 0;text-align:left}.final{display:none;text-align:center;padding:25px}.final h2{font-size:2rem}.winner{font-size:4rem}@media(max-width:800px){.setup,.scoreboard,.boxes{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}}@media(max-width:520px){.setup,.scoreboard,.boxes{grid-template-columns:1fr}.hero h1{font-size:1.5rem}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <h1>🎁 Caixes Sorpresa del Segle d'Or Valencià</h1>
+    <p>Joc per equips: preguntes + reptes sorpresa</p>
+  </div>
+
+  <div id="setupScreen" class="panel">
+    <h2>Configuració dels equips</h2>
+    <div class="rules">
+      Cada torn juga un equip. Apareixen 6 caixes sorpresa. Aproximadament el 85% són preguntes i el 15% són sorpreses: robar punts, regalar punts, intercanviar puntuació o perdre punts. Guanya qui tinga més punts al final.
+    </div>
+    <div class="setup">
+      <input id="t0" value="Equip 1" />
+      <input id="t1" value="Equip 2" />
+      <input id="t2" value="Equip 3" />
+      <input id="t3" value="Equip 4" />
+    </div>
+    <button class="btn" onclick="startGame()">Començar joc</button>
+  </div>
+
+  <div id="gameScreen" class="panel hidden">
+    <div id="scoreboard" class="scoreboard"></div>
+    <div class="turnBox">
+      <strong>🎲 Torn de: <span id="currentTeamName"></span></strong>
+      <span>Ronda <b id="roundNow">1</b> · Caixes obertes: <b id="openedNow">0</b>/<b id="maxTurns">24</b></span>
+      <button class="btn" onclick="finishGame()">Acabar</button>
+    </div>
+    <div id="boxes" class="boxes"></div>
+    <div id="log" class="log"></div>
+  </div>
+
+  <div id="finalScreen" class="final">
+    <div class="winner">🏆</div>
+    <h2 id="winnerText"></h2>
+    <p id="finalScores"></p>
+    <button class="btn" onclick="location.reload()">Nova partida</button>
+  </div>
+</div>
+
+<div id="modalWrap" class="modalWrap">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const questions=[
+{q:"Per què el segle XV rep el nom de Segle d’Or valencià?",a:["Per l’esplendor cultural, econòmic i polític","Perquè es va descobrir or a València","Perquè no hi havia literatura","Perquè només es parlava llatí"],c:0},
+{q:"Què va fer que València fora una ciutat molt rica al segle XV?",a:["El comerç mediterrani, la seda i l’artesania","La televisió i la ràdio","Les mines d’or","La desaparició del comerç"],c:0},
+{q:"Quin paper tenia la burgesia rica en la cultura?",a:["Consumir i patrocinar cultura","Prohibir els llibres","Tancar les universitats","Eliminar la literatura"],c:0},
+{q:"Què significa mecenatge?",a:["Patrocini d’artistes i cultura","Una guerra entre nobles","Un tipus de cavall","Una malaltia medieval"],c:0},
+{q:"Quin edifici representa la riquesa comercial de València?",a:["La Llotja de la Seda","El Colosseu","La Torre Eiffel","El Partenó"],c:0},
+{q:"Quin canvi cultural es produeix respecte a l’edat mitjana anterior?",a:["La cultura passa també a corts i palaus urbans","La cultura desapareix","Tot es fa només al camp","Ja no s’escriu cap llibre"],c:0},
+{q:"Quina família valenciana va arribar al papat?",a:["Els Borja","Els Medici","Els Àustria","Els Trastàmara"],c:0},
+{q:"Quin fet mostra la revolució cultural del segle XV?",a:["La impremta i la Universitat de València","La creació d’internet","La televisió pública","La construcció d’aeroports"],c:0},
+{q:"La novel·la de cavalleries és sobretot...",a:["Fantàstica i tradicional","Realista i moderna","Religiosa i biogràfica","Científica"],c:0},
+{q:"Quins elements apareixen en la novel·la de cavalleries?",a:["Dracs, mags, gegants i aventures fantàstiques","Metges de la cort i hospitals","Impremtes i universitats","Solament documents històrics"],c:0},
+{q:"Com és l’heroi de la novel·la de cavalleries?",a:["Idealitzat i quasi invencible","Humà i malaltís","Sempre un burgés","Sempre una dona religiosa"],c:0},
+{q:"La novel·la cavalleresca es diferencia perquè...",a:["És més realista i versemblant","Té més màgia","Només parla de dracs","Sempre passa en llocs imaginaris"],c:0},
+{q:"Quins escenaris són típics de la novel·la cavalleresca?",a:["Llocs reals o reconeixibles","Planetes imaginaris","Castells encantats","Mons de fades"],c:0},
+{q:"En la novel·la cavalleresca, els combats es guanyen per...",a:["Estratègia militar i força real","Encanteris","Pocions màgiques","Ajuda de gegants"],c:0},
+{q:"Per què Tirant lo Blanc sembla una obra moderna?",a:["Perquè el protagonista és humà, s’enamora i pot morir","Perquè té robots","Perquè no té història","Perquè només parla de màgia"],c:0},
+{q:"Què combina Tirant lo Blanc?",a:["Aventures militars, cavalleresques, amoroses i cortesanes","Només sermons religiosos","Només poesia lírica","Només documents legals"],c:0},
+{q:"Quina part de Tirant passa a Constantinoble?",a:["Lluita contra els turcs i s’enamora de Carmesina","Es fa esclau per sempre","Coneix la impremta","Es retira a un monestir"],c:0},
+{q:"Com acaba Tirant lo Blanc segons els apunts?",a:["Aconsegueix la victòria, es casa amb Carmesina i mor de malaltia","Mata un drac i es fa immortal","Desapareix amb una fada","No torna mai a l’Imperi Grec"],c:0},
+{q:"Per què Cervantes salva Tirant lo Blanc de la foguera en El Quixot?",a:["Pel seu realisme i humanitat","Perquè és una obra màgica","Perquè està en castellà","Perquè és molt curta"],c:0},
+{q:"Curial e Güelfa és una obra...",a:["Anònima","Escrita per Jaume Roig","Publicada per Isabel de Villena","Sense personatges amorosos"],c:0},
+{q:"Quina relació principal apareix en Curial e Güelfa?",a:["L’amor entre Curial i Güelfa","La vida de Jesucrist","La crítica al matrimoni","La història dels Borja"],c:0},
+{q:"Què dificulta la relació entre Curial i Güelfa?",a:["La diferència social","La màgia d’un drac","La impremta","La religió musulmana únicament"],c:0},
+{q:"Què barreja Curial e Güelfa?",a:["Novel·la cavalleresca i sentimental","Manual científic i notícia","Poesia religiosa i teatre modern","Conte infantil i receptari"],c:0},
+{q:"Qui va descobrir Curial e Güelfa al segle XIX?",a:["Manuel Milà i Fontanals","Cervantes","Jaume Roig","Joanot Martorell"],c:0},
+{q:"Qui era Isabel de Villena?",a:["Una de les primeres dones escriptores en valencià","Un cavaller de Constantinoble","Un metge de la cort","Un impressor"],c:0},
+{q:"Quina obra va escriure Isabel de Villena?",a:["Vita Christi","Espill","Tirant lo Blanc","Curial e Güelfa"],c:0},
+{q:"De què tracta Vita Christi?",a:["De la vida de Jesucrist","De les aventures de Tirant","De la vida de Jaume Roig","D’un torneig medieval"],c:0},
+{q:"Quina idea defensa Isabel de Villena en la seua obra?",a:["La dignitat de les dones","La superioritat dels cavallers","La desaparició de la religió","La burla de les dones"],c:0},
+{q:"Quina visió de la dona dona Isabel de Villena?",a:["Més positiva","Molt negativa","Misògina","Cavalleresca"],c:0},
+{q:"Qui va ser Jaume Roig?",a:["Escriptor i metge valencià","Rei d’Aragó","Autor de Tirant lo Blanc","Un cavaller artúric"],c:0},
+{q:"Quina professió tenia Jaume Roig a més d’escriptor?",a:["Metge","Mariner","Impressor","Soldat"],c:0},
+{q:"Quina és l’obra més coneguda de Jaume Roig?",a:["Espill","Vita Christi","Tirant lo Blanc","Curial e Güelfa"],c:0},
+{q:"Quin altre nom rep Espill?",a:["Llibre de les dones","Llibre dels cavallers","Llibre de la cort","Llibre de la seda"],c:0},
+{q:"Com està escrita Espill?",a:["En vers","En forma de notícia","En anglès","En teatre"],c:0},
+{q:"Quin tipus de llenguatge utilitza Espill?",a:["Popular i satíric","Científic i tècnic","Jurídic","Només llatí"],c:0},
+{q:"Què conta el protagonista d’Espill?",a:["Les seues males experiències amb les dones","La vida de Jesucrist","La història de Tirant","La fundació de la Universitat"],c:0},
+{q:"Què intenta advertir el protagonista d’Espill?",a:["Que els hòmens no es casen","Que cal estudiar medicina","Que cal lluitar contra dracs","Que València no té cultura"],c:0},
+{q:"Quina visió de la dona apareix en Espill?",a:["Negativa i misògina","Positiva i defensora","Neutral","Heroica sempre"],c:0},
+{q:"Quins recursos utilitza Jaume Roig en Espill?",a:["Humor, exageracions i crítica social","Màgia i monstres","Mapes i fórmules","Cançons modernes"],c:0},
+{q:"Quins temes tracta Espill?",a:["Matrimoni, moral cristiana i relacions entre hòmens i dones","Internet, mòbils i xarxes socials","Només guerra militar","Només comerç de seda"],c:0},
+{q:"Per què Jaume Roig és important?",a:["Perquè reflecteix la mentalitat i societat medieval","Perquè va inventar la impremta","Perquè va escriure Vita Christi","Perquè era papa"],c:0},
+{q:"Quina diferència hi ha entre Isabel de Villena i Jaume Roig sobre la dona?",a:["Villena dona una visió positiva i Roig una negativa","Els dos tenen exactament la mateixa visió","Roig defensa més la dona que Villena","Cap parla de dones"],c:0},
+{q:"Quina obra és religiosa?",a:["Vita Christi","Espill","Tirant lo Blanc","Curial e Güelfa"],c:0},
+{q:"Quina obra és satírica i misògina?",a:["Espill","Vita Christi","Curial e Güelfa","Trobes"],c:0},
+{q:"Quina obra és una novel·la cavalleresca molt realista?",a:["Tirant lo Blanc","Espill","Vita Christi","Trobes"],c:0},
+{q:"Quina obra és anònima i combina amor i aventures cavalleresques?",a:["Curial e Güelfa","Vita Christi","Espill","La Llotja"],c:0},
+{q:"Quin ambient social apareix molt en les obres del segle XV?",a:["La societat medieval i religiosa","La societat industrial moderna","La societat digital","La societat romana antiga"],c:0},
+{q:"Què tenen en comú Tirant, Curial, Isabel de Villena i Jaume Roig?",a:["Pertanyen al context de la literatura valenciana medieval","Tots són reis","Tots escriuen només en llatí","Tots són personatges fantàstics"],c:0}
+];
+let teams=[], current=0, opened=0, maxTurns=96, usedQuestions=[]; // 96 turnos = aprox. más de 1 hora si cada turno dura 40-60 segundos
+function startGame(){
+ teams=[0,1,2,3].map(i=>({name:document.getElementById('t'+i).value||'Equip '+(i+1),score:0}));
+ document.getElementById('setupScreen').classList.add('hidden'); document.getElementById('gameScreen').classList.remove('hidden'); render(); newBoxes(); log('Comença la partida!');
+}
+function render(){
+ const sb=document.getElementById('scoreboard'); sb.innerHTML=''; teams.forEach((t,i)=>{sb.innerHTML+=`<div class="team ${i===current?'active':''}"><h3>${t.name}</h3><div class="points">${t.score}</div></div>`});
+ document.getElementById('currentTeamName').textContent=teams[current].name; document.getElementById('roundNow').textContent=Math.floor(opened/4)+1; document.getElementById('openedNow').textContent=opened;
+}
+function newBoxes(){
+ const box=document.getElementById('boxes'); box.innerHTML=''; for(let i=0;i<6;i++){const b=document.createElement('button'); b.className='mystery'; b.innerHTML='🎁'; b.onclick=()=>openBox(b); box.appendChild(b);}
+}
+function openBox(btn){
+ btn.classList.add('opened'); btn.disabled=true;
+ const isQuestion=Math.random()<0.85; // 85% preguntes i 15% caixes sorpresa
+ if(isQuestion) showQuestion(); else showEvent();
+}
+function randomQuestion(){
+ if(usedQuestions.length>=questions.length) usedQuestions=[];
+ let idx; do{idx=Math.floor(Math.random()*questions.length)}while(usedQuestions.includes(idx)); usedQuestions.push(idx); return questions[idx];
+}
+function shuffleAnswers(q){
+ const arr=q.a.map((text,index)=>({text,index}));
+ for(let i=arr.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+function showQuestion(){
+ const q=randomQuestion(); showModal('📚 Pregunta sorpresa', `<div class="question">${q.q}</div><div class="answers">${shuffleAnswers(q).map((item)=>`<button class="answer" data-original="${item.index}" onclick="answerQuestion(${item.index},${q.c},this,'${q.a[q.c].replace(/'/g,"\'")}')">${item.text}</button>`).join('')}</div>`);
+}
+function answerQuestion(i,c,el,correctText){
+ document.querySelectorAll('.answer').forEach((b)=>{b.disabled=true; if(Number(b.dataset.original)===c)b.classList.add('correct'); else b.classList.add('wrong')});
+ if(i===c){teams[current].score+=10; log(`${teams[current].name} encerta i guanya +10 punts.`)} else {teams[current].score-=3; log(`${teams[current].name} falla i perd -3 punts. Correcta: ${correctText}`)}
+ setTimeout(nextTurn,1400);
+}
+function showEvent(){
+ const events=['lose','steal','gift','swap','bonus','double']; const e=events[Math.floor(Math.random()*events.length)];
+ if(e==='lose'){teams[current].score-=10; showModal('💣 Caixa trampa', `<p class="eventText">Oh no! ${teams[current].name} perd 10 punts.</p><button class="btn" onclick="nextTurn()">Continuar</button>`); log(`${teams[current].name} perd 10 punts.`)}
+ if(e==='bonus'){teams[current].score+=15; showModal('⭐ Caixa premi', `<p class="eventText">Sort! ${teams[current].name} guanya 15 punts sense pregunta.</p><button class="btn" onclick="nextTurn()">Continuar</button>`); log(`${teams[current].name} guanya 15 punts.`)}
+ if(e==='gift'){showChoose('🎁 Regala punts', 'Tria un equip per regalar-li 5 punts:', target=>{teams[target].score+=10; log(`${teams[current].name} regala 10 punts a ${teams[target].name}.`); nextTurn();});}
+ if(e==='steal'){showChoose('🦹 Roba punts', 'Tria un equip per llevar-li 5 punts i quedar-te’ls:', target=>{if(target!==current){teams[target].score-=12; teams[current].score+=12; log(`${teams[current].name} roba 12 punts a ${teams[target].name}.`)} nextTurn();});}
+ if(e==='swap'){showChoose('🔄 Intercanvi', 'Tria un equip per canviar la puntuació amb ell:', target=>{if(target!==current){let s=teams[current].score; teams[current].score=teams[target].score; teams[target].score=s; log(`${teams[current].name} intercanvia punts amb ${teams[target].name}.`)} nextTurn();});}
+ if(e==='double'){teams[current].score=Math.max(teams[current].score*2,20); showModal('🚀 Doble puntuació', `<p class="eventText">Bogeria! ${teams[current].name} duplica els seus punts.</p><button class="btn" onclick="nextTurn()">Continuar</button>`); log(`${teams[current].name} duplica els punts.`)}
+}
+function showChoose(title,text,cb){
+ showModal(title, `<p class="eventText">${text}</p><div class="selectRow">${teams.map((t,i)=>`<button class="miniBtn" onclick="chooseTarget(${i})">${t.name}</button>`).join('')}</div>`); window.targetCallback=cb;
+}
+function chooseTarget(i){window.targetCallback(i)}
+function nextTurn(){
+ closeModal(); opened++; current=(current+1)%teams.length; if(opened>=maxTurns) finishGame(); else {render(); newBoxes();}
+}
+function showModal(title,html){document.getElementById('modalTitle').textContent=title; document.getElementById('modalContent').innerHTML=html; document.getElementById('modalWrap').style.display='flex'; render();}
+function closeModal(){document.getElementById('modalWrap').style.display='none'; render();}
+function log(txt){const l=document.getElementById('log'); l.innerHTML=`<div>➜ ${txt}</div>`+l.innerHTML;}
+function finishGame(){
+ document.getElementById('gameScreen').classList.add('hidden'); document.getElementById('finalScreen').style.display='block';
+ teams.sort((a,b)=>b.score-a.score); document.getElementById('winnerText').textContent=`Guanya ${teams[0].name} amb ${teams[0].score} punts!`;
+ document.getElementById('finalScores').innerHTML=teams.map((t,i)=>`${i+1}. ${t.name}: ${t.score} punts`).join('<br>');
+}
+</script>
+</body>
+</html>
